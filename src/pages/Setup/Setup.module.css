@@ -1,29 +1,40 @@
 
- /* Setup page: first simple layout, phone first */
+ /* Setup page: the form side. Phone first and compact so it fits one screen.
+   The brand panel has its own styles in components/BrandPanel.module.css.
+   900px and wider: split layout (brand panel left, form right). */
 
 .setupPage {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 16px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-.header {
-  margin-bottom: 16px;
-  text-align: center;
-  color: var(--navy);
+/* ---------- Form ---------- */
+.formPanel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: -22px auto 0;
+  padding: 0 16px 16px;
 }
 
 .formCard {
-  padding: 18px;
+  padding: 16px 18px 18px;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-medium);
   box-shadow: var(--shadow);
 }
 
+.formTitle {
+  font-size: 22px;
+}
+
 .fieldLabel {
   display: block;
-  margin: 14px 0 6px;
+  margin: 12px 0 6px;
+  padding: 0;
   font-size: 14px;
   font-weight: 700;
 }
@@ -33,47 +44,247 @@
   height: 46px;
   padding: 0 14px;
   font-size: 16px;
+  color: var(--text);
   background: var(--input-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
 }
 
+.textInput:focus {
+  background: #fff;
+  border-color: var(--primary);
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
 .choiceRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.choiceButton {
+  position: relative;
   display: flex;
-  gap: 24px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  font-weight: 700;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.choiceButton:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The real radio covers the label but stays invisible (keyboard + screen reader friendly). */
+.hiddenRadio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.radioDot {
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border: 2px solid #9aa1b0;
+  border-radius: 50%;
+}
+
+.choiceSelected {
+  color: var(--primary);
+  background: var(--selected-bg);
+  border-color: var(--primary);
+}
+
+.choiceSelected .radioDot {
+  border: 5px solid var(--primary);
+}
+
+/* ---------- Upload ---------- */
+.uploadBox {
+  padding: 12px;
+  text-align: center;
+  background: var(--input-bg);
+  border: 1.5px dashed #c3bca8;
+  border-radius: 14px;
+}
+
+.uploadTitle {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.uploadHint {
+  font-size: 13px;
+  color: var(--muted-text);
+}
+
+.uploadActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.chooseFileButton {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+
+.pasteToggleButton {
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+
+.uploadedFileRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.uploadedFileName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--success-text);
+}
+
+/* Bin icon button: 44px square for easy tapping on phones */
+.removeFileButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--error-text);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.removeFileButton:hover {
+  background: var(--error-bg);
 }
 
 .pasteBox {
   width: 100%;
   min-height: 100px;
+  margin-top: 10px;
   padding: 12px;
-  font-size: 16px;
-  background: var(--input-bg);
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--text);
+  background: #fff;
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
+  resize: vertical;
+}
+
+.pasteBox:focus {
+  border-color: var(--primary);
+}
+
+/* ---------- Error + submit ---------- */
+/* Phone: the bar sticks to the bottom of the screen while the form scrolls under it.
+   The negative margins stretch it to the card edges so its background covers them. */
+.submitBar {
+  position: sticky;
+  bottom: 0;
+  margin: 14px -18px -18px;
+  padding: 16px 18px 18px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 28%);
+  border-radius: 0 0 var(--radius-medium) var(--radius-medium);
+}
+
+.errorMessage {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--error-text);
+  background: var(--error-bg);
+  border-radius: 10px;
 }
 
 .submitButton {
   width: 100%;
   min-height: 52px;
-  margin-top: 20px;
   font-size: 16px;
   font-weight: 700;
   color: #fff;
   background: var(--primary);
   border: 0;
   border-radius: var(--radius-small);
+  box-shadow: 0 6px 16px rgba(29, 63, 187, 0.28);
 }
 
 .submitButton:hover {
   background: var(--primary-dark);
 }
 
-.errorMessage {
-  margin-top: 12px;
-  padding: 10px 12px;
-  font-size: 14px;
-  color: var(--error-text);
-  background: var(--error-bg);
-  border-radius: var(--radius-small);
+/* ---------- Laptop: split layout ---------- */
+@media (min-width: 900px) {
+  .setupPage {
+    flex-direction: row;
+  }
+
+  .formPanel {
+    flex: 1 1 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: none;
+    margin: 0;
+    padding: 24px 48px;
+  }
+
+  .formCard {
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 28px 26px;
+  }
+
+  .formTitle {
+    font-size: 26px;
+  }
+
+  /* Laptop: the button sits in the normal flow, not pinned */
+  .submitBar {
+    position: static;
+    margin: 14px 0 0;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+  }
 }
