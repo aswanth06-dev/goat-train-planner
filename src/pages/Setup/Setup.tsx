@@ -1,47 +1,74 @@
 
 import { useState } from "react";
 import type { ChangeEvent, FC, SubmitEvent } from "react";
+import type { UserData } from "../../logic/types";
+import { parseHolidayJson, readHolidayFile, validateName } from "./setupUtils";
 import styles from "./Setup.module.css";
 
-// What the form hands to App when submitted
-export interface SetupValues {
-  name: string;
-  saturdayWorking: boolean;
-  jsonText: string;
-}
-
 interface SetupProps {
-  onSubmit: (values: SetupValues) => void;
+  onSubmit: (data: UserData) => void;
 }
 
 export const Setup: FC<SetupProps> = ({ onSubmit }) => {
-  // State: what the user has entered
+  // State: what the user has entered, and the error to show
   const [name, setName] = useState("");
   const [saturdayWorking, setSaturdayWorking] = useState(false);
   const [jsonText, setJsonText] = useState("");
+  const [error, setError] = useState("");
 
   // Events: what happens when the user acts
-  const handleFileChange = async (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+
     if (!file) return;
 
-    setJsonText(await file.text());
+    try {
+      const text = await readHolidayFile(file);
+      setJsonText(text);
+
+      // Check at once, so a wrong file is reported immediately
+      const result = parseHolidayJson(text);
+      setError(result.ok ? "" : result.error);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not read that file.",
+      );
+    }
   };
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault(); // stops the page from reloading
 
-    onSubmit({ name, saturdayWorking, jsonText });
+    const nameError = validateName(name);
 
-    // Temporary: check the captured data in the console (F12)
-    console.log("Name:", name);
-    console.log("Saturday working:", saturdayWorking);
-    console.log("Holiday JSON:", jsonText);
+    if (nameError) {
+      setError(nameError);
+      return;
+    }
+
+    const result = parseHolidayJson(jsonText);
+
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+
+    setError("");
+
+    const userData: UserData = {
+      profile: { name: name.trim(), saturdayWorking },
+      holidays: result.holidays,
+    };
+
+    onSubmit(userData);
+
+    // Temporary: check the checked data in the console (F12)
+    console.log("Profile:", userData.profile);
+    console.table(userData.holidays);
   };
 
-  console.log("Form data:",{name,saturdayWorking,jsonText});
+  // Temporary: shows the current form values after every change
+  console.log("Form now:", { name, saturdayWorking, jsonText });
 
   return (
     <main className={styles.setupPage}>
@@ -50,7 +77,11 @@ export const Setup: FC<SetupProps> = ({ onSubmit }) => {
         <p>Get Our Advance Tickets</p>
       </header>
 
-      <form className={styles.formCard} onSubmit={handleSubmit}>
+      <form
+        className={styles.formCard}
+        onSubmit={handleSubmit}
+        noValidate
+      >
         <h2>Set up your plan</h2>
 
         <label className={styles.fieldLabel} htmlFor="name">
@@ -77,8 +108,8 @@ export const Setup: FC<SetupProps> = ({ onSubmit }) => {
               name="saturday"
               checked={saturdayWorking}
               onChange={() => setSaturdayWorking(true)}
-            />
-            {" "}Yes
+            />{" "}
+            Yes
           </label>
 
           <label>
@@ -87,8 +118,8 @@ export const Setup: FC<SetupProps> = ({ onSubmit }) => {
               name="saturday"
               checked={!saturdayWorking}
               onChange={() => setSaturdayWorking(false)}
-            />
-            {" "}No
+            />{" "}
+            No
           </label>
         </div>
 
@@ -113,6 +144,12 @@ export const Setup: FC<SetupProps> = ({ onSubmit }) => {
           value={jsonText}
           onChange={(event) => setJsonText(event.target.value)}
         />
+
+        {error && (
+          <p className={styles.errorMessage} role="alert">
+            {error}
+          </p>
+        )}
 
         <button type="submit" className={styles.submitButton}>
           Create my plan

@@ -68,3 +68,12 @@
 .submitButton:hover {
   background: var(--primary-dark);
 }
+
+.errorMessage {
+  margin-top: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--error-text);
+  background: var(--error-bg);
+  border-radius: var(--radius-small);
+}
