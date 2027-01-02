@@ -1,0 +1,81 @@
+/* Global styles: shared colours, fonts and basic rules */
+
+:root {
+  /* Brand */
+  --primary: #1d3fbb;        /* buttons, links */
+  --primary-dark: #1835a0;   /* button hover */
+  --navy: #0f1e4a;           /* brand panel */
+  --navy-light: #162b6b;
+  --gold: #c9a227;
+
+  /* Backgrounds and borders */
+  --page-bg: #f5f2ea;
+  --card-bg: #ffffff;
+  --input-bg: #faf8f3;
+  --selected-bg: #e8eeff;
+  --border: #e4dfd2;
+
+  /* Text */
+  --text: #14213d;
+  --muted-text: #5f6675;
+  --error-text: #9b1c1c;
+  --error-bg: #fdecec;
+  --success-text: #0b6b52;
+
+  /* Fonts */
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-heading: 'Fraunces', Georgia, serif;
+  --font-code: Consolas, monospace;
+
+  /* Corners and shadow */
+  --radius-small: 12px;
+  --radius-medium: 18px;
+  --shadow: 0 8px 24px rgba(20, 33, 61, 0.08);
+
+  color-scheme: light;
+}
+
+/* Width and height include padding and border */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--page-bg);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--font-heading);
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Outline when moving with the keyboard */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
