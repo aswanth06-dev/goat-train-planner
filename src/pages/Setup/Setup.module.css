@@ -43,6 +43,16 @@
   gap: 24px;
 }
 
+.pasteBox {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  font-size: 16px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+
 .submitButton {
   width: 100%;
   min-height: 52px;
