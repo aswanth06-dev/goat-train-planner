@@ -1,5 +1,12 @@
 
 import type { RawHoliday } from "../../logic/types";
+import {
+  HOLIDAY_DATE_PATTERN,
+  HOLIDAY_FILE_EXTENSION,
+  MAX_FILE_BYTES,
+  MAX_NAME_LENGTH,
+  SETUP_ERRORS,
+} from "../../constants/appConstants";
 
 // Either it worked and we have holidays, or it failed and we have a message
 export type ParseResult =
@@ -12,15 +19,12 @@ function fail(error: string): ParseResult {
 
 // True only for real dates written as YYYY-MM-DD (rejects 2026-02-31)
 export function isRealDate(value: string): boolean {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const match = HOLIDAY_DATE_PATTERN.exec(value);
   if (!match) return false;
-
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-
   const check = new Date(Date.UTC(year, month - 1, day));
-
   return (
     check.getUTCFullYear() === year &&
     check.getUTCMonth() === month - 1 &&
@@ -31,31 +35,24 @@ export function isRealDate(value: string): boolean {
 // Returns an error message, or null when the name is fine
 export function validateName(name: string): string | null {
   const trimmed = name.trim();
-
-  if (!trimmed) return "Please enter your name.";
-  if (trimmed.length > 20) {
-    return "Name must be 20 characters or fewer.";
-  }
-
+  if (!trimmed) return SETUP_ERRORS.nameRequired;
+  if (trimmed.length > MAX_NAME_LENGTH) return SETUP_ERRORS.nameTooLong;
   return null;
 }
 
 // Turns the JSON text into a checked list of holidays
 export function parseHolidayJson(text: string): ParseResult {
-  if (!text.trim()) {
-    return fail("Please upload or paste your holiday JSON.");
-  }
+  if (!text.trim()) return fail(SETUP_ERRORS.jsonRequired);
 
   let data: unknown;
-
   try {
     data = JSON.parse(text);
   } catch {
-    return fail("That is not valid JSON. Check for a missing comma or bracket.");
+    return fail(SETUP_ERRORS.jsonInvalid);
   }
 
   if (!Array.isArray(data) || data.length === 0) {
-    return fail("The JSON must be a non-empty list of holidays: [ { ... } ].");
+    return fail(SETUP_ERRORS.jsonNotList);
   }
 
   const holidays: RawHoliday[] = [];
@@ -66,9 +63,8 @@ export function parseHolidayJson(text: string): ParseResult {
     const rowNumber = i + 1;
 
     if (typeof row !== "object" || row === null) {
-      return fail(`Row ${rowNumber} is not a holiday object.`);
+      return fail(SETUP_ERRORS.rowNotObject(rowNumber));
     }
-
     const { name, date, day, isWorkingDay, remarks } = row as Record<
       string,
       unknown
@@ -76,26 +72,19 @@ export function parseHolidayJson(text: string): ParseResult {
 
     // Required fields
     if (typeof name !== "string" || !name.trim()) {
-      return fail(`Row ${rowNumber} needs a "name".`);
+      return fail(SETUP_ERRORS.rowNeedsName(rowNumber));
     }
-
     if (typeof date !== "string" || !isRealDate(date)) {
-      return fail(
-        `Row ${rowNumber} (${name}) needs a real "date" written as YYYY-MM-DD.`,
-      );
+      return fail(SETUP_ERRORS.rowBadDate(rowNumber, name));
     }
-
     if (typeof day !== "string" || !day.trim()) {
-      return fail(
-        `Row ${rowNumber} (${name}) needs a "day", for example Monday.`,
-      );
+      return fail(SETUP_ERRORS.rowNeedsDay(rowNumber, name));
     }
 
     // Skip a repeated row (same name, date and day); the first one stays
     const key = [name, date, day]
       .map((part) => part.trim().replace(/\s+/g, " ").toLowerCase())
       .join("|");
-
     if (seenKeys.has(key)) continue;
     seenKeys.add(key);
 
@@ -114,13 +103,11 @@ export function parseHolidayJson(text: string): ParseResult {
 
 // Reads the chosen file as text
 export async function readHolidayFile(file: File): Promise<string> {
-  if (!file.name.toLowerCase().endsWith(".json")) {
-    throw new Error("Please choose a .json file.");
+  if (!file.name.toLowerCase().endsWith(HOLIDAY_FILE_EXTENSION)) {
+    throw new Error(SETUP_ERRORS.notJsonFile);
   }
-
-  if (file.size > 1_000_000) {
-    throw new Error("That file is too large for a holiday list.");
+  if (file.size > MAX_FILE_BYTES) {
+    throw new Error(SETUP_ERRORS.fileTooLarge);
   }
-
   return file.text();
 }

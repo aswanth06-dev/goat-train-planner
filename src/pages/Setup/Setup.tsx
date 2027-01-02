@@ -1,6 +1,12 @@
 
 import { useState } from "react";
 import type { ChangeEvent, FC, SubmitEvent } from "react";
+import {
+  APP_NAME,
+  HOLIDAY_FILE_ACCEPT,
+  SETUP_ERRORS,
+  SETUP_TEXT,
+} from "../../constants/appConstants";
 import type { UserData } from "../../logic/types";
 import { parseHolidayJson, readHolidayFile, validateName } from "./setupUtils";
 import styles from "./Setup.module.css";
@@ -19,19 +25,16 @@ export const Setup: FC<SetupProps> = ({ onSubmit }) => {
   // Events: what happens when the user acts
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-
     if (!file) return;
-
     try {
       const text = await readHolidayFile(file);
       setJsonText(text);
-
       // Check at once, so a wrong file is reported immediately
       const result = parseHolidayJson(text);
       setError(result.ok ? "" : result.error);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not read that file.",
+        err instanceof Error ? err.message : SETUP_ERRORS.fileReadFailed,
       );
     }
   };
@@ -40,26 +43,22 @@ export const Setup: FC<SetupProps> = ({ onSubmit }) => {
     event.preventDefault(); // stops the page from reloading
 
     const nameError = validateName(name);
-
     if (nameError) {
       setError(nameError);
       return;
     }
 
     const result = parseHolidayJson(jsonText);
-
     if (!result.ok) {
       setError(result.error);
       return;
     }
 
     setError("");
-
     const userData: UserData = {
       profile: { name: name.trim(), saturdayWorking },
       holidays: result.holidays,
     };
-
     onSubmit(userData);
 
     // Temporary: check the checked data in the console (F12)
@@ -73,34 +72,26 @@ export const Setup: FC<SetupProps> = ({ onSubmit }) => {
   return (
     <main className={styles.setupPage}>
       <header className={styles.header}>
-        <h1>GOAT</h1>
+        <h1>{APP_NAME}</h1>
         <p>Get Our Advance Tickets</p>
       </header>
 
-      <form
-        className={styles.formCard}
-        onSubmit={handleSubmit}
-        noValidate
-      >
-        <h2>Set up your plan</h2>
+      <form className={styles.formCard} onSubmit={handleSubmit} noValidate>
+        <h2>{SETUP_TEXT.formTitle}</h2>
 
         <label className={styles.fieldLabel} htmlFor="name">
-          Your name
+          {SETUP_TEXT.nameLabel}
         </label>
-
         <input
           id="name"
           className={styles.textInput}
           type="text"
-          placeholder="e.g. Aswanth"
+          placeholder={SETUP_TEXT.namePlaceholder}
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
 
-        <p className={styles.fieldLabel}>
-          Is Saturday a working day for you?
-        </p>
-
+        <p className={styles.fieldLabel}>{SETUP_TEXT.saturdayQuestion}</p>
         <div className={styles.choiceRow}>
           <label>
             <input
@@ -109,9 +100,8 @@ export const Setup: FC<SetupProps> = ({ onSubmit }) => {
               checked={saturdayWorking}
               onChange={() => setSaturdayWorking(true)}
             />{" "}
-            Yes
+            {SETUP_TEXT.yes}
           </label>
-
           <label>
             <input
               type="radio"
@@ -119,25 +109,23 @@ export const Setup: FC<SetupProps> = ({ onSubmit }) => {
               checked={!saturdayWorking}
               onChange={() => setSaturdayWorking(false)}
             />{" "}
-            No
+            {SETUP_TEXT.no}
           </label>
         </div>
 
         <label className={styles.fieldLabel} htmlFor="file">
-          Holiday plan file
+          {SETUP_TEXT.fileLabel}
         </label>
-
         <input
           id="file"
           type="file"
-          accept=".json"
+          accept={HOLIDAY_FILE_ACCEPT}
           onChange={handleFileChange}
         />
 
         <label className={styles.fieldLabel} htmlFor="paste">
-          Or paste JSON
+          {SETUP_TEXT.showPaste}
         </label>
-
         <textarea
           id="paste"
           className={styles.pasteBox}
@@ -152,7 +140,7 @@ export const Setup: FC<SetupProps> = ({ onSubmit }) => {
         )}
 
         <button type="submit" className={styles.submitButton}>
-          Create my plan
+          {SETUP_TEXT.submit}
         </button>
       </form>
     </main>
