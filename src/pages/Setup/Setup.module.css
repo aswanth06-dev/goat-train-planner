@@ -1,0 +1,60 @@
+
+ /* Setup page: first simple layout, phone first */
+
+.setupPage {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.header {
+  margin-bottom: 16px;
+  text-align: center;
+  color: var(--navy);
+}
+
+.formCard {
+  padding: 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow);
+}
+
+.fieldLabel {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.textInput {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  font-size: 16px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+
+.choiceRow {
+  display: flex;
+  gap: 24px;
+}
+
+.submitButton {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 20px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--primary);
+  border: 0;
+  border-radius: var(--radius-small);
+}
+
+.submitButton:hover {
+  background: var(--primary-dark);
+}

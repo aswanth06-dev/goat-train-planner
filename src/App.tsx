@@ -1,3 +1,6 @@
-const App = () => <h1>GOAT</h1>
+import type { FC } from "react";
+import { Setup } from "./pages/Setup";
+
+const App: FC = () =><Setup/>;
 
 export default App;
